@@ -2,6 +2,8 @@
 
 A Streamlit document question-answering project with a lightweight, reproducible **offline evidence retrieval demo** and the original Gemini/voice prototype.
 
+**[Live Python application](https://kira-document-evidence.onrender.com/)** · free instance; allow for cold starts.
+
 ## Quick start (offline demo)
 
 ```bash
@@ -63,6 +65,6 @@ The browser demo at the [portfolio](https://hasnainchavhan.github.io/) uses loca
 
 [Hasnain Chavhan](https://github.com/HasnainChavhan). Report bugs through GitHub Issues, using synthetic examples only.
 
-### Render deployment
+### Hosted interface
 
-The checked-in `render.yaml` defines a free Docker web service with a Streamlit health endpoint and deployment after successful checks. Connect this repository in your Render workspace using New → Blueprint. The service is not considered live until its generated URL and application workflow are verified. Free services may incur cold starts; review the provider's current limits before scaling.
+The verified Render deployment uses this Dockerfile and the themed workspace. The no-key sample retrieval was exercised in a live browser.

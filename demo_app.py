@@ -1,19 +1,42 @@
-"""Bounded, session-local, text/PDF evidence explorer. No network calls."""
+"""Bounded, session-local document evidence workspace."""
 import streamlit as st
 from pypdf import PdfReader
 from qa_demo_core import MAX_CHARS, MAX_CHUNKS, retrieve, split_passages
 
-st.set_page_config(page_title="Kira | Document evidence", page_icon="📄")
-st.title("Kira · Document evidence")
-st.caption("Offline extractive demo. Retrieves relevant passages with citations; it does not generate answers or send documents to an AI service.")
-st.info("Use sample or non-sensitive files only. Scanned PDFs without embedded text are not supported.")
-sample = "The customer support team accepts requests Monday through Friday. Standard response time is two business days. Refund requests must be submitted within 30 days of purchase. The security team reviews access permissions every quarter."
-uploads = st.file_uploader("Upload PDF or UTF-8 text (optional)", type=["pdf", "txt"], accept_multiple_files=True)
-question = st.text_input("Question", value="When must refund requests be submitted?", max_chars=500)
-if st.button("Find evidence", type="primary"):
+st.set_page_config(page_title="Kira | Document evidence", page_icon="📄", layout="wide")
+st.title("Kira | Document evidence")
+st.write("Find relevant passages in documents and inspect the source behind each result.")
+st.caption("Extractive retrieval · no generative answer or external AI service")
+
+sample = ("The customer support team accepts requests Monday through Friday. Standard response time is two "
+          "business days. Refund requests must be submitted within 30 days of purchase. The security team "
+          "reviews access permissions every quarter.")
+if "evidence" not in st.session_state:
+    st.session_state.evidence = None
+left, right = st.columns([1, 1.35], gap="large")
+with left:
+    with st.container(border=True):
+        st.subheader("Document collection")
+        uploads = st.file_uploader("Upload PDF or UTF-8 text", type=["pdf", "txt"], accept_multiple_files=True,
+                                   help="Up to five files; 5 MB per file; at most 40 PDF pages.")
+        if not uploads:
+            st.caption("Using the included fictional support policy.")
+            with st.expander("Preview sample"):
+                st.write(sample)
+        st.subheader("Search")
+        question = st.text_input("Question", value="When must refund requests be submitted?", max_chars=500)
+        search = st.button("Find evidence", type="primary", use_container_width=True)
+        if st.button("Clear results", use_container_width=True):
+            st.session_state.evidence = None
+    st.caption("Use only sample or non-sensitive files. Scanned PDFs without embedded text are not supported.")
+
+if search:
+    st.session_state.evidence = None
     try:
         passages = []
         total = 0
+        if not question.strip():
+            raise ValueError("Enter a question.")
         if len(uploads) > 5:
             raise ValueError("Upload at most five files.")
         for file in uploads:
@@ -35,14 +58,35 @@ if st.button("Find evidence", type="primary"):
                     raise ValueError("Document collection is too large.")
         if not uploads:
             passages = split_passages(sample, "Sample support policy")
+            total = len(sample)
         results = retrieve(question, passages)
-        if not results:
-            st.warning("No matching evidence. Try different wording or a text-based PDF.")
-        for passage, score in results:
-            st.subheader(passage.source)
-            st.caption(f"Lexical similarity {score:.2f} — not confidence")
-            st.text(passage.text)
+        st.session_state.evidence = {"question": question, "results": results,
+                                     "passages": len(passages), "documents": len(uploads) or 1, "chars": total}
     except (ValueError, UnicodeError) as exc:
-        st.error(str(exc))
+        st.session_state.evidence = {"error": str(exc)}
     except Exception:
-        st.error("The document could not be parsed. Try a valid PDF or UTF-8 text file.")
+        st.session_state.evidence = {"error": "The document could not be parsed. Try a valid PDF or UTF-8 text file."}
+
+with right:
+    st.subheader("Evidence")
+    evidence = st.session_state.evidence
+    if not evidence:
+        with st.container(border=True):
+            st.write("Search the sample policy or upload a document to see ranked passages.")
+    elif "error" in evidence:
+        st.error(evidence["error"])
+    else:
+        a, b, c = st.columns(3)
+        a.metric("Documents", evidence["documents"])
+        b.metric("Passages", evidence["passages"])
+        c.metric("Matches", len(evidence["results"]))
+        st.caption("Question: " + evidence["question"])
+        if not evidence["results"]:
+            st.warning("No matching evidence. Try different wording or a text-based PDF.")
+        for passage, score in evidence["results"]:
+            with st.container(border=True):
+                st.subheader(passage.source)
+                st.caption(f"Lexical similarity {score:.2f} — not calibrated confidence")
+                st.text(passage.text)
+st.divider()
+st.markdown("[Source repository](https://github.com/HasnainChavhan/Gemini-Powered-Document-Question-Answering-System) · [Engineering portfolio](https://hasnainchavhan.github.io/)")
