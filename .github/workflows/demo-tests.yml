@@ -14,3 +14,5 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest -v test_qa_demo_core.py
       - run: python -m py_compile demo_app.py qa_demo_core.py
+
+      - run: docker build -t kira-app:test .
