@@ -1,6 +1,8 @@
 # Kira Document Evidence — Document Retrieval Workspace
 
-**Portfolio scope:** Verified hosted extractive evidence demo; the original Gemini prototype is not the deployed service.
+A document evidence workspace that accepts bounded PDF and text uploads, ranks relevant passages, and reports the source behind each match without requiring an external model.
+
+**Current status:** Verified hosted extractive evidence demo; the original Gemini prototype is not the deployed service.
 
 [Deployment and verification map](https://github.com/HasnainChavhan/HasnainChavhan.github.io/blob/main/docs/DEPLOYMENT_STATUS.md)
 
