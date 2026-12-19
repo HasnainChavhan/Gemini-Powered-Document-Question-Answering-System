@@ -1,5 +1,7 @@
 # Kira — Document Question Answering
 
+[Open the verified hosted workspace](https://kira-document-evidence.onrender.com/). Free hosting may have cold starts; use non-sensitive sample data only.
+
 A Streamlit document question-answering project with a lightweight, reproducible **offline evidence retrieval demo** and the original Gemini/voice prototype.
 
 **[Live Python application](https://kira-document-evidence.onrender.com/)** · free instance; allow for cold starts.
