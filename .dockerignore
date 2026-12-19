@@ -2,3 +2,7 @@
 !requirements.txt
 !demo_app.py
 !qa_demo_core.py
+
+!.streamlit/
+!.streamlit/config.toml
+.streamlit/secrets.toml
