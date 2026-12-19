@@ -62,3 +62,7 @@ The browser demo at the [portfolio](https://hasnainchavhan.github.io/) uses loca
 ## Maintainer
 
 [Hasnain Chavhan](https://github.com/HasnainChavhan). Report bugs through GitHub Issues, using synthetic examples only.
+
+### Render deployment
+
+The checked-in `render.yaml` defines a free Docker web service with a Streamlit health endpoint and deployment after successful checks. Connect this repository in your Render workspace using New → Blueprint. The service is not considered live until its generated URL and application workflow are verified. Free services may incur cold starts; review the provider's current limits before scaling.
