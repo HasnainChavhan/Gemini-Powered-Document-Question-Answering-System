@@ -1,0 +1,7 @@
+streamlit
+edge-tts
+python-docx
+langdetect
+SpeechRecognition
+google-generativeai
+playsound
