@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && useradd -m appuser
+COPY demo_app.py qa_demo_core.py ./
+USER appuser
+EXPOSE 8501
+CMD ["streamlit","run","demo_app.py","--server.address=0.0.0.0","--server.port=8501","--server.headless=true","--server.maxUploadSize=5"]

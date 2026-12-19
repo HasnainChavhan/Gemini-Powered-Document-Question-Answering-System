@@ -1,207 +1,64 @@
-📄 Gemini-Powered Document Question Answering System
-<p align="center"> <img src="https://img.shields.io/badge/Version-1.0-blue?style=for-the-badge" /> <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python" /> <img src="https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit" /> <img src="https://img.shields.io/badge/Gemini-API-4285F4?style=for-the-badge&logo=google" /> <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite" /> <img src="https://img.shields.io/badge/LLM-Gemini_Pro-brightgreen?style=for-the-badge" /> <img src="https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge" /> </p>
-📌 Overview
+# Kira — Document Question Answering
 
-The Gemini Document Question Answering System is an AI assistant that reads documents, extracts knowledge, and answers complex questions using Google Gemini models.
+A Streamlit document question-answering project with a lightweight, reproducible **offline evidence retrieval demo** and the original Gemini/voice prototype.
 
-This system supports:
+## Quick start (offline demo)
 
-📄 Multi-document upload (PDF/TXT)
+```bash
+git clone https://github.com/HasnainChavhan/Gemini-Powered-Document-Question-Answering-System.git
+cd Gemini-Powered-Document-Question-Answering-System
+python -m venv .venv
+# Activate the environment; on Windows: .venv\Scripts\activate
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+streamlit run demo_app.py
+```
 
-🧩 Semantic chunking
+Open http://localhost:8501. Use the included synthetic support policy, or upload up to five UTF-8 text/PDF files. Ask a question to retrieve source-labeled passages. No API key required.
 
-🔢 Embedding-based RAG retrieval
+## Architecture
 
-🤖 Gemini-Pro reasoning
+```mermaid
+flowchart LR
+  A[Sample policy or text/PDF] --> B[Validate and extract]
+  B --> C[Bounded overlapping passages]
+  C --> D[TF-IDF cosine similarity]
+  E[Question] --> D
+  D --> F[Ranked evidence with source labels]
+```
 
-🔍 Citation-backed answers
+| File | Responsibility |
+| --- | --- |
+| `demo_app.py` | Streamlit evidence explorer |
+| `qa_demo_core.py` | Tokenization, chunking and deterministic retrieval |
+| `test_qa_demo_core.py` | Offline unit tests |
+| `app.py`, `voice_functions.py`, `pages/` | Original Gemini and voice prototype (legacy, not the deployment entry point) |
 
-🎤 Voice input
+## Testing
 
-🔊 Voice output
+```bash
+python -m unittest -v test_qa_demo_core.py
+```
 
-🗂 Query logging + analytics
+## Deployment
 
-🖥 Streamlit-based modern UI
+Use `demo_app.py` as the application file on a Streamlit-compatible hosting service. The provided Dockerfile runs that same entry point:
 
-Perfect for:
+```bash
+docker build -t kira-evidence .
+docker run --rm -p 8501:8501 kira-evidence
+```
 
-✔ Legal workflows
-✔ Academic research
-✔ Enterprise documentation
-✔ Compliance analysis
-✔ Knowledge extraction
+The browser demo at the [portfolio](https://hasnainchavhan.github.io/) uses local text retrieval and is separate from the PDF-capable Python app. A hosted Python URL is not asserted until it is verified.
 
-✨ Key Features
-🧠 Gemini-Powered Reasoning
+## Security, privacy and limitations
 
-High accuracy using Gemini-Pro and Gemini-Pro-Vision models.
+- The demo processes uploads in memory, does not send them to an external inference API, and does not intentionally persist them. Do not upload confidential material to an unauthenticated demo.
+- Each upload is limited to 5 MB; PDF parsing is limited to 40 pages per file and 100,000 extracted characters total. Public deployments still need a request timeout, resource limits, authentication if accepting confidential files, and abuse controls.
+- Lexical similarity is **not** calibrated confidence; the app retrieves evidence, does not synthesize authoritative answers, and does not perform neural embeddings or OCR.
+- The historical database and upload directory require an owner review before public deployment. Do not include these in a container or deployment artifact.
+- The original Gemini/voice code requires separate dependency, model compatibility, credential, microphone, and multi-user isolation review. Browser microphones are not server microphones. Never commit a real API key.
 
-📂 Multi-Document Upload
+## Maintainer
 
-Supports multiple PDFs/TXT files at once.
-
-🔍 RAG + Embeddings
-
-Retrieves only the most relevant segments using embeddings + cosine similarity.
-
-🎤 Voice Input & 🔊 Output
-
-Hands-free AI interaction.
-
-🛡 SQLite Database
-
-Stores embeddings, logs, and metadata.
-
-🔐 Gemini API Setup
-1️⃣ Get Your API Key
-
-👉 https://aistudio.google.com/app/apikey
-
-2️⃣ Create .env File
-GENAI_API_KEY=your_api_key_here
-
-3️⃣ Load API Key in Code
-import os
-from dotenv import load_dotenv
-import google.generativeai as genai
-
-load_dotenv()
-genai.configure(api_key=os.getenv("GENAI_API_KEY"))
-
-🧩 System Architecture (Fixed Mermaid Diagram)
-flowchart TB
-
-A([Upload PDF/TXT]) --> B[Document Loader]
-B --> C[Text Cleaning & Normalization]
-C --> D[Chunking into Semantic Units]
-
-D --> E[Generate Embeddings]
-E --> F[Store Embeddings + Metadata in SQLite]
-
-F --> G[Semantic Retriever - Cosine Similarity]
-G --> H[Gemini LLM - RAG Pipeline]
-H --> I[Generate Answer with Citations]
-
-I --> J[Voice Output - Text to Speech]
-A --> K[Voice Input - Speech to Text]
-
-classDef process fill:#61A5FF,stroke:#1A4C8F,color:white;
-classDef db fill:#7ED957,stroke:#2E8B2D,color:black;
-classDef voice fill:#FFB347,stroke:#A65B00,color:white;
-
-class B,C,D,E process;
-class F,G,H process;
-class J,K voice;
-
-🔁 RAG Pipeline (Fixed Mermaid Diagram)
-flowchart TD
-
-A[User Query] --> B[Embed Query]
-B --> C[Search Similar Chunks in SQLite]
-C --> D[Retrieve Context]
-
-D --> E[Build Prompt with Context + Query]
-E --> F[Gemini LLM - generate_content\(\)]
-F --> G[Final Answer + Citations]
-
-classDef step fill:#61A5FF,stroke:#1A4C8F,color:white;
-classDef llm fill:#4285F4,stroke:#0F3BA3,color:white;
-
-class A,B,C,D,E step;
-class F,G llm;
-
-🗂 Project Structure
-Gemini-Document-QA/
-│── app.py                        # Main Streamlit app
-│── rag_engine.py                 # RAG pipeline logic
-│── embedding_utils.py            # Chunking + embeddings
-│── voice_functions.py            # Speech-to-text + TTS
-│── database.py                   # SQLite helper
-│── app.db                        # Local database
-│── requirements.txt              # Dependencies
-│── .env                          # Environment variables
-│
-├── uploaded_docs/                # User-uploaded files
-├── pages/                        # Additional UI screens
-└── models/                       # Optional embedding models
-
-⚙️ Installation
-1️⃣ Clone Repo
-git clone https://github.com/your-username/Gemini-Document-QA.git
-cd Gemini-Document-QA
-
-2️⃣ Create Virtual Environment
-python -m venv venv
-source venv/bin/activate
-# Windows:
-venv\Scripts\activate
-
-3️⃣ Install Dependencies
-pip install -r requirements.txt
-
-4️⃣ Add Gemini API Key
-
-Create .env file:
-
-GENAI_API_KEY=your_key_here
-
-5️⃣ Run App
-streamlit run app.py
-
-
-Open in browser:
-👉 http://localhost:8501
-
-🧪 Example Usage
-Step 1 — Upload Document
-
-Upload Contract.pdf
-
-Step 2 — Ask a Question
-
-“What are the termination clauses?”
-
-Step 3 — Result
-
-✔ Extracts relevant document chunks
-✔ Processes them through Gemini-Pro
-✔ Provides citations
-✔ Optional audio output
-
-🛠 Tech Stack
-Layer	Technology
-UI	Streamlit
-LLM	Gemini-Pro / Gemini-Pro-Vision
-Embeddings	Gemini Embeddings
-Vector Search	SQLite + Cosine Similarity
-Backend	Python
-Voice	SpeechRecognition + TTS
-Parsing	PyPDF2, LangChain loaders
-🗺 Roadmap
-
- Highlight referenced text inside PDF
-
- Multi-user authentication
-
- Admin dashboard
-
- Chat history export
-
- GCP/Railway/Render deployment
-
- Hybrid mode → Gemini + Local LLM
-
-🛡 License
-
-MIT License.
-
-👤 Author — Hasnain Chavhan
-
-AI & Data Science Engineer
-Machine Learning • GenAI • MLOps
-
-🌟 Support
-
-If you found this project helpful, please ⭐ the repo!
-Your support motivates future updates. 🚀
+[Hasnain Chavhan](https://github.com/HasnainChavhan). Report bugs through GitHub Issues, using synthetic examples only.
