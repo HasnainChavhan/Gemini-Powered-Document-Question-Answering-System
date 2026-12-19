@@ -1,4 +1,8 @@
-# Kira — Document Question Answering
+# Kira Document Evidence — Document Retrieval Workspace
+
+**Portfolio scope:** Verified hosted extractive evidence demo; the original Gemini prototype is not the deployed service.
+
+[Deployment and verification map](https://github.com/HasnainChavhan/HasnainChavhan.github.io/blob/main/docs/DEPLOYMENT_STATUS.md)
 
 [Open the verified hosted workspace](https://kira-document-evidence.onrender.com/). Free hosting may have cold starts; use non-sensitive sample data only.
 
