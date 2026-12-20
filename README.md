@@ -15,8 +15,8 @@ A Streamlit document question-answering project with a lightweight, reproducible
 ## Quick start (offline demo)
 
 ```bash
-git clone https://github.com/HasnainChavhan/Gemini-Powered-Document-Question-Answering-System.git
-cd Gemini-Powered-Document-Question-Answering-System
+git clone https://github.com/HasnainChavhan/kira-document-evidence.git
+cd kira-document-evidence
 python -m venv .venv
 # Activate the environment; on Windows: .venv\Scripts\activate
 source .venv/bin/activate
