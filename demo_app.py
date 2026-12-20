@@ -89,4 +89,4 @@ with right:
                 st.caption(f"Lexical similarity {score:.2f} — not calibrated confidence")
                 st.text(passage.text)
 st.divider()
-st.markdown("[Source repository](https://github.com/HasnainChavhan/Gemini-Powered-Document-Question-Answering-System) · [Engineering portfolio](https://hasnainchavhan.github.io/)")
+st.markdown("[Source repository](https://github.com/HasnainChavhan/kira-document-evidence) · [Engineering portfolio](https://hasnainchavhan.github.io/)")
